@@ -1,0 +1,538 @@
+/* === CSS 변수 === */
+:root {
+  --bg:          #0f1117;
+  --surface:     #1a1d27;
+  --border:      #2e3248;
+  --text:        #e2e8f0;
+  --text-dim:    #64748b;
+  --primary:     #6366f1;
+  --primary-dim: #3730a3;
+  --accent:      #22d3ee;
+  --success:     #22c55e;
+  --danger:      #ef4444;
+  --warning:     #f59e0b;
+  --radius:      8px;
+  --transition:  0.2s ease;
+}
+
+/* === 리셋 & 기본 === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* === 헤더 === */
+header {
+  width: 100%;
+  max-width: 860px;
+  padding: 24px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* === 인증 영역 === */
+.auth-area {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.auth-username {
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.auth-btn {
+  font-size: 0.8rem;
+  padding: 5px 12px;
+}
+
+/* === 모달 === */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop.active { display: flex; }
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  width: 320px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.modal-tab {
+  flex: 1;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-bottom: -1px;
+}
+
+.modal-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color var(--transition);
+}
+
+.modal-input:focus { border-color: var(--primary); }
+
+.auth-error {
+  display: none;
+  font-size: 0.82rem;
+  color: var(--danger);
+  padding: 4px 2px;
+}
+
+.modal-submit {
+  width: 100%;
+  padding: 10px;
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+  margin-top: 4px;
+}
+
+.modal-submit:hover { background: var(--primary-dim); }
+.modal-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+}
+
+.modal-close:hover { color: var(--text); }
+
+.title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+/* === 컨트롤 바 === */
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.control-group {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+.control-group label {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--border);
+  margin-right: 2px;
+}
+
+.btn {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.btn:hover {
+  color: var(--text);
+  background: var(--border);
+}
+
+.btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.btn.mode-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* === 메인 컨텐츠 === */
+main {
+  width: 100%;
+  max-width: 860px;
+  padding: 24px 20px 40px;
+  flex: 1;
+}
+
+/* === 화면 패널 === */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* === 모드 A 레이아웃 === */
+.mode-a-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sentence-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-height: 64px;
+  font-size: 1.25rem;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+}
+
+.sentence-box.preview {
+  opacity: 0.4;
+  font-size: 1rem;
+  padding: 14px 24px;
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  margin-top: -8px;
+}
+
+.sentence-box.current {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.input-area {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+.input-area:focus-within {
+  border-color: var(--primary);
+}
+
+.typing-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 1.1rem;
+  padding: 14px 16px;
+  font-family: inherit;
+}
+
+.stats-row {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.stat-item span {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.timer-display {
+  margin-left: auto;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-display.warning { color: var(--danger); }
+
+/* === 타이머 선택 버튼 === */
+.timer-select-group {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-timer {
+  padding: 5px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-timer:hover { color: var(--text); border-color: var(--primary); }
+.btn-timer.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-timer:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* === 진행 표시 === */
+.progress-info {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* === 게임 제어 버튼 === */
+.game-controls { display: flex; gap: 8px; }
+
+.btn-restart {
+  padding: 8px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.btn-restart:hover { border-color: var(--primary); color: var(--primary); }
+
+.btn-stop {
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: none;
+}
+.btn-stop:hover { background: var(--danger); color: #fff; }
+
+/* === 글자 색상 피드백 === */
+.char-correct { color: var(--success); }
+.char-wrong   { color: var(--danger); text-decoration: underline; }
+.char-cursor  { color: var(--text); border-bottom: 2px solid var(--accent); padding-bottom: 1px; }
+.char-pending { color: var(--text-dim); }
+
+/* === 모드 A 결과 오버레이 === */
+.result-overlay {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 40px 0;
+  text-align: center;
+}
+.result-overlay.active { display: flex; }
+
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 56px;
+}
+.result-card h2  { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 12px; }
+.result-value    { font-size: 3rem; font-weight: 700; color: var(--success); line-height: 1; }
+.result-unit     { font-size: 0.9rem; color: var(--text-dim); margin-top: 8px; }
+.result-sub      { font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; }
+
+/* === 모드 B 레이아웃 === */
+.mode-b-layout { display: flex; flex-direction: column; gap: 16px; }
+
+.game-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.score-display { font-weight: 700; color: var(--accent); }
+.hearts-display { font-size: 1.1rem; letter-spacing: 2px; }
+
+.fall-area {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  height: 380px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* === 낙하 단어 === */
+.falling-word {
+  position: absolute;
+  padding: 4px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  transition: border-color 0.15s;
+  user-select: none;
+}
+.falling-word.matched { border-color: var(--accent); color: var(--accent); }
+
+/* === 게임오버 오버레이 === */
+.gameover-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(15,17,23,0.85);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: var(--radius);
+}
+.gameover-overlay.active { display: flex; }
+.gameover-overlay h2     { font-size: 1.5rem; color: var(--danger); }
+.gameover-overlay p      { color: var(--text-dim); font-size: 0.95rem; }
+.gameover-overlay .go-score { font-size: 2rem; font-weight: 700; color: var(--success); }
+
+/* === 플레이스홀더 === */
+.placeholder-msg {
+  color: var(--text-dim);
+  font-size: 1rem;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+/* === 순위표 === */
+.ranking-section {
+  width: 100%;
+  max-width: 400px;
+}
+
+.ranking-notice {
+  display: none;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.ranking-loading,
+.ranking-empty {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.ranking-table th {
+  color: var(--text-dim);
+  font-weight: 500;
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.ranking-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ranking-table tr.ranking-mine td {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.rank-num   { width: 28px; color: var(--text-dim); }
+.rank-score { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 게임오버 오버레이 내 순위표 */
+.ranking-inline {
+  width: 100%;
+  max-width: 280px;
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 4px 0 8px;
+}
+
+/* === 반응형 === */
+@media (max-width: 600px) {
+  .title { font-size: 1.3rem; }
+  .sentence-box { font-size: 1rem; }
+  .controls { gap: 8px; }
+}

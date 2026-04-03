@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>타이핑 게임</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title">타이핑 게임</div>
+    <div id="auth-area" class="auth-area"></div>
+  </div>
+
+  <div class="controls">
+    <!-- 언어 선택 -->
+    <div class="control-group">
+      <label>언어</label>
+      <button class="btn active" id="lang-ko" onclick="setLang('ko')">한국어</button>
+      <button class="btn" id="lang-en" onclick="setLang('en')">English</button>
+      <button class="btn" id="lang-mix" onclick="setLang('mix')">혼합</button>
+    </div>
+
+    <!-- 모드 선택 -->
+    <div class="control-group">
+      <label>모드</label>
+      <button class="btn mode-btn active" id="mode-a-btn" onclick="showModeA()">타자 연습</button>
+      <button class="btn mode-btn" id="mode-b-btn" onclick="showModeB()">타자 게임</button>
+    </div>
+  </div>
+</header>
+
+<!-- 로그인/회원가입 모달 -->
+<div id="auth-modal" class="modal-backdrop" onclick="onModalBackdropClick(event)">
+  <div class="modal-box">
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-login" onclick="switchTab('login')">로그인</button>
+      <button class="modal-tab" id="tab-register" onclick="switchTab('register')">회원가입</button>
+    </div>
+    <div class="modal-body">
+      <input
+        class="modal-input"
+        id="auth-username"
+        type="text"
+        placeholder="아이디"
+        autocomplete="username"
+        onkeydown="onAuthKeydown(event)"
+      >
+      <input
+        class="modal-input"
+        id="auth-password"
+        type="password"
+        placeholder="비밀번호"
+        autocomplete="current-password"
+        onkeydown="onAuthKeydown(event)"
+      >
+      <div id="auth-error" class="auth-error"></div>
+      <button class="modal-submit" id="auth-submit" data-tab="login" onclick="handleAuthSubmit()">로그인</button>
+    </div>
+    <button class="modal-close" onclick="hideAuthModal()">✕</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- 모드 A: 타자 연습 -->
+  <div id="panel-a" class="panel active">
+    <div class="mode-a-layout">
+
+      <!-- 현재 문장 -->
+      <div class="sentence-box current" id="sentence-current">
+        <span class="placeholder-msg">언어와 모드를 선택하고 타이핑을 시작하세요.</span>
+      </div>
+
+      <!-- 다음 문장 미리보기 -->
+      <div class="sentence-box preview" id="sentence-preview">
+        다음 문장이 여기에 표시됩니다.
+      </div>
+
+      <!-- 입력창 -->
+      <div class="input-area">
+        <input
+          class="typing-input"
+          id="typing-input-a"
+          type="text"
+          placeholder="여기에 타이핑하세요..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        >
+      </div>
+
+      <!-- 타이머 선택 -->
+      <div class="timer-select-group" id="timer-select">
+        <button class="btn-timer" id="t-30"  onclick="setTimer(30)">30초</button>
+        <button class="btn-timer active" id="t-60"  onclick="setTimer(60)">1분</button>
+        <button class="btn-timer" id="t-120" onclick="setTimer(120)">2분</button>
+        <button class="btn-timer" id="t-180" onclick="setTimer(180)">3분</button>
+      </div>
+
+      <!-- 통계 행 -->
+      <div class="stats-row">
+        <div class="stat-item">타수/분: <span id="stat-cpm">0</span></div>
+        <div class="timer-display" id="timer-a">01:00</div>
+      </div>
+
+      <!-- 진행 상황 -->
+      <div class="progress-info" id="progress-info"></div>
+
+      <!-- 제어 버튼 -->
+      <div class="game-controls">
+        <button class="btn-restart" id="btn-start-a" onclick="startModeA()">시작</button>
+        <button class="btn-stop" id="btn-stop-a" onclick="stopModeA()">게임 종료</button>
+      </div>
+
+      <!-- 결과 오버레이 -->
+      <div class="result-overlay" id="result-a">
+        <div class="result-card">
+          <h2>최종 타수</h2>
+          <div class="result-value" id="result-cpm-a">0</div>
+          <div class="result-unit">타수 / 분</div>
+          <div class="result-sub" id="result-sub-a"></div>
+        </div>
+        <div class="ranking-section">
+          <p id="ranking-notice-a" class="ranking-notice"></p>
+          <div id="ranking-a"></div>
+        </div>
+        <button class="btn-restart" onclick="restartModeA()">다시 시작</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 모드 B: 타자 게임 -->
+  <div id="panel-b" class="panel">
+    <div class="mode-b-layout">
+
+      <!-- 게임 헤더 -->
+      <div class="game-header-row">
+        <div class="score-display">점수: <span id="stat-score">0</span></div>
+        <div class="hearts-display" id="hearts-display">❤️❤️❤️❤️❤️</div>
+      </div>
+
+      <!-- 낙하 영역 -->
+      <div class="fall-area" id="fall-area">
+        <div class="placeholder-msg" id="fall-placeholder">시작 버튼을 눌러 게임을 시작하세요.</div>
+        <!-- 게임오버 오버레이 -->
+        <div class="gameover-overlay" id="gameover-overlay">
+          <h2>게임 오버</h2>
+          <div class="go-score" id="go-score">0</div>
+          <p id="go-words">처리한 단어: 0개</p>
+          <p id="ranking-notice-b" class="ranking-notice"></p>
+          <div id="ranking-b" class="ranking-inline"></div>
+          <button class="btn-restart" onclick="restartModeB()" style="margin-top:8px">다시 시작</button>
+        </div>
+      </div>
+
+      <!-- 입력창 -->
+      <div class="input-area">
+        <input
+          class="typing-input"
+          id="typing-input-b"
+          type="text"
+          placeholder="단어를 입력하세요..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        >
+      </div>
+
+      <!-- 제어 버튼 -->
+      <div class="game-controls">
+        <button class="btn-restart" id="btn-start-b" onclick="startModeB()">시작</button>
+        <button class="btn-stop" id="btn-stop-b" onclick="stopModeB()">게임 종료</button>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/game.js"></script>
+<script>initAuth();</script>
+</body>
+</html>

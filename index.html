@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>타이핑 게임</title>
+  <style>
+    /* === CSS 변수 === */
+    :root {
+      --bg:          #0f1117;
+      --surface:     #1a1d27;
+      --border:      #2e3248;
+      --text:        #e2e8f0;
+      --text-dim:    #64748b;
+      --primary:     #6366f1;
+      --primary-dim: #3730a3;
+      --accent:      #22d3ee;
+      --success:     #22c55e;
+      --danger:      #ef4444;
+      --warning:     #f59e0b;
+      --radius:      8px;
+      --transition:  0.2s ease;
+    }
+
+    /* === 리셋 & 기본 === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
+      font-size: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* === 헤더 === */
+    header {
+      width: 100%;
+      max-width: 860px;
+      padding: 24px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    /* === 컨트롤 바 === */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+
+    .control-group label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+      margin-right: 2px;
+    }
+
+    .btn {
+      padding: 6px 14px;
+      border: 1px solid transparent;
+      border-radius: calc(var(--radius) - 2px);
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      color: var(--text);
+      background: var(--border);
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn.mode-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* === 메인 컨텐츠 === */
+    main {
+      width: 100%;
+      max-width: 860px;
+      padding: 24px 20px 40px;
+      flex: 1;
+    }
+
+    /* === 화면 패널 === */
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    /* === 모드 A 레이아웃 === */
+    .mode-a-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sentence-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      min-height: 64px;
+      font-size: 1.25rem;
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+    }
+
+    .sentence-box.preview {
+      opacity: 0.4;
+      font-size: 1rem;
+      padding: 14px 24px;
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      margin-top: -8px;
+    }
+
+    .sentence-box.current {
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .input-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+    }
+
+    .typing-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1.1rem;
+      padding: 14px 16px;
+      font-family: inherit;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .stat-item span {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .timer-display {
+      margin-left: auto;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === 모드 B 레이아웃 === */
+    .mode-b-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .game-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .score-display {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .hearts-display {
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+    }
+
+    .fall-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      height: 380px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* === 게임 제어 버튼 === */
+    .game-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-restart {
+      padding: 8px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-restart:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-stop {
+      padding: 8px 20px;
+      background: transparent;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      color: var(--danger);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: none;
+    }
+    .btn-stop:hover { background: var(--danger); color: #fff; }
+    .btn-stop.visible { display: inline-block; }
+
+    /* === 결과 화면 === */
+    .result-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .result-panel.active { display: flex; }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 48px;
+      min-width: 280px;
+    }
+
+    .result-card h2 {
+      font-size: 1rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .result-card .result-value {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .result-card .result-unit {
+      font-size: 1rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* === 글자 색상 피드백 === */
+    .char-correct { color: var(--success); }
+    .char-wrong   { color: var(--danger); text-decoration: underline; }
+    .char-cursor  {
+      color: var(--text);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 1px;
+    }
+    .char-pending { color: var(--text-dim); }
+
+    /* === 모드 A 결과 오버레이 === */
+    .result-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 40px 0;
+      text-align: center;
+    }
+    .result-overlay.active { display: flex; }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 56px;
+    }
+    .result-card h2 { font-size: 0.95rem; color: var(--text-dim); margin-bottom: 12px; }
+    .result-value   { font-size: 3rem; font-weight: 700; color: var(--success); line-height: 1; }
+    .result-unit    { font-size: 0.9rem; color: var(--text-dim); margin-top: 8px; }
+    .result-sub     { font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; }
+
+    /* === 진행 표시 === */
+    .progress-info {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* === 입력창 포커스 === */
+    .input-area:focus-within {
+      border-color: var(--primary);
+    }
+
+    /* === 타이머 선택 버튼 === */
+    .timer-select-group {
+      display: flex;
+      gap: 4px;
+    }
+    .btn-timer {
+      padding: 5px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      color: var(--text-dim);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-timer:hover { color: var(--text); border-color: var(--primary); }
+    .btn-timer.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-timer:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* === 타이머 경고 === */
+    .timer-display.warning { color: var(--danger); }
+
+    /* === 낙하 단어 === */
+    .falling-word {
+      position: absolute;
+      padding: 4px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      transition: border-color 0.15s;
+      user-select: none;
+    }
+    .falling-word.matched {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* === 게임오버 오버레이 === */
+    .gameover-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15,17,23,0.85);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: var(--radius);
+    }
+    .gameover-overlay.active { display: flex; }
+    .gameover-overlay h2 { font-size: 1.5rem; color: var(--danger); }
+    .gameover-overlay p  { color: var(--text-dim); font-size: 0.95rem; }
+    .gameover-overlay .go-score { font-size: 2rem; font-weight: 700; color: var(--success); }
+
+    /* === 플레이스홀더 텍스트 === */
+    .placeholder-msg {
+      color: var(--text-dim);
+      font-size: 1rem;
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    /* === 반응형 === */
+    @media (max-width: 600px) {
+      .title { font-size: 1.3rem; }
+      .sentence-box { font-size: 1rem; }
+      .controls { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title">타이핑 게임</div>
+
+  <div class="controls">
+    <!-- 언어 선택 -->
+    <div class="control-group">
+      <label>언어</label>
+      <button class="btn active" id="lang-ko" onclick="setLang('ko')">한국어</button>
+      <button class="btn" id="lang-en" onclick="setLang('en')">English</button>
+      <button class="btn" id="lang-mix" onclick="setLang('mix')">혼합</button>
+    </div>
+
+    <!-- 모드 선택 -->
+    <div class="control-group">
+      <label>모드</label>
+      <button class="btn mode-btn active" id="mode-a-btn" onclick="showModeA()">타자 연습</button>
+      <button class="btn mode-btn" id="mode-b-btn" onclick="showModeB()">타자 게임</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- 모드 A: 타자 연습 -->
+  <div id="panel-a" class="panel active">
+    <div class="mode-a-layout">
+
+      <!-- 현재 문장 -->
+      <div class="sentence-box current" id="sentence-current">
+        <span class="placeholder-msg">언어와 모드를 선택하고 타이핑을 시작하세요.</span>
+      </div>
+
+      <!-- 다음 문장 미리보기 -->
+      <div class="sentence-box preview" id="sentence-preview">
+        다음 문장이 여기에 표시됩니다.
+      </div>
+
+      <!-- 입력창 -->
+      <div class="input-area">
+        <input
+          class="typing-input"
+          id="typing-input-a"
+          type="text"
+          placeholder="여기에 타이핑하세요..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        >
+      </div>
+
+      <!-- 타이머 선택 -->
+      <div class="timer-select-group" id="timer-select">
+        <button class="btn-timer" id="t-30"  onclick="setTimer(30)">30초</button>
+        <button class="btn-timer active" id="t-60"  onclick="setTimer(60)">1분</button>
+        <button class="btn-timer" id="t-120" onclick="setTimer(120)">2분</button>
+        <button class="btn-timer" id="t-180" onclick="setTimer(180)">3분</button>
+      </div>
+
+      <!-- 통계 행 -->
+      <div class="stats-row">
+        <div class="stat-item">타수/분: <span id="stat-cpm">0</span></div>
+        <!-- Phase 2: 문장평균·문단평균·최종평균 지표 추가 -->
+        <div class="timer-display" id="timer-a">01:00</div>
+      </div>
+
+      <!-- 통계 행 추가: 진행 상황 -->
+      <div class="progress-info" id="progress-info"></div>
+
+      <!-- 제어 버튼 -->
+      <div class="game-controls">
+        <button class="btn-restart" id="btn-start-a" onclick="startModeA()">시작</button>
+        <button class="btn-stop" id="btn-stop-a" onclick="stopModeA()">게임 종료</button>
+      </div>
+
+      <!-- 결과 오버레이 -->
+      <div class="result-overlay" id="result-a">
+        <div class="result-card">
+          <h2>최종 타수</h2>
+          <div class="result-value" id="result-cpm-a">0</div>
+          <div class="result-unit">타수 / 분</div>
+          <div class="result-sub" id="result-sub-a"></div>
+        </div>
+        <button class="btn-restart" onclick="restartModeA()">다시 시작</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 모드 B: 타자 게임 -->
+  <div id="panel-b" class="panel">
+    <div class="mode-b-layout">
+
+      <!-- 게임 헤더 -->
+      <div class="game-header-row">
+        <div class="score-display">점수: <span id="stat-score">0</span></div>
+        <div class="hearts-display" id="hearts-display">❤️❤️❤️❤️❤️</div>
+      </div>
+
+      <!-- 낙하 영역 -->
+      <div class="fall-area" id="fall-area">
+        <div class="placeholder-msg" id="fall-placeholder">시작 버튼을 눌러 게임을 시작하세요.</div>
+        <!-- 게임오버 오버레이 -->
+        <div class="gameover-overlay" id="gameover-overlay">
+          <h2>게임 오버</h2>
+          <div class="go-score" id="go-score">0</div>
+          <p id="go-words">처리한 단어: 0개</p>
+          <button class="btn-restart" onclick="restartModeB()" style="margin-top:8px">다시 시작</button>
+        </div>
+      </div>
+
+      <!-- 입력창 -->
+      <div class="input-area">
+        <input
+          class="typing-input"
+          id="typing-input-b"
+          type="text"
+          placeholder="단어를 입력하세요..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        >
+      </div>
+
+      <!-- 제어 버튼 -->
+      <div class="game-controls">
+        <button class="btn-restart" id="btn-start-b" onclick="startModeB()">시작</button>
+        <button class="btn-stop" id="btn-stop-b" onclick="stopModeB()">게임 종료</button>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+  /* =====================================================
+     공통 상태
+  ===================================================== */
+  let currentLang = 'ko';
+  let currentMode = 'a';
+
+  /* =====================================================
+     문장 데이터 — 3언어 × 3문단 × 3문장
+  ===================================================== */
+  const STORIES = {
+    ko: [
+      // 1문단: 출발
+      [
+        '지수는 낡은 배낭을 메고 서울역 플랫폼에 섰다.',
+        '새벽 공기는 차가웠지만 그녀의 가슴은 설렘으로 가득했다.',
+        '기차가 천천히 움직이기 시작하자 도시의 불빛이 뒤로 흘러갔다.',
+      ],
+      // 2문단: 여정
+      [
+        '경주에 도착한 지수는 첨성대 앞에서 한참을 멈춰 섰다.',
+        '천년의 세월을 견뎌온 돌탑이 아침 햇살을 받아 빛나고 있었다.',
+        '그녀는 조용히 눈을 감고 오래된 왕국의 숨결을 느꼈다.',
+      ],
+      // 3문단: 귀환
+      [
+        '여행의 마지막 날 밤 지수는 바닷가 모래사장에 앉았다.',
+        '파도 소리와 함께 지난 며칠의 기억들이 마음속에 넘실댔다.',
+        '집으로 돌아가는 길이 두렵지 않았다. 이제 그녀는 달라져 있었다.',
+      ],
+    ],
+    en: [
+      // Paragraph 1: The Call
+      [
+        'Aiden stood at the edge of the ancient forest, torch in hand.',
+        'The village elder had warned him about the shadow creatures lurking within.',
+        'Yet the missing children left him no choice but to step into the dark.',
+      ],
+      // Paragraph 2: The Trial
+      [
+        'Deep inside the forest, glowing runes lit the stone path ahead.',
+        'Aiden pressed his palm against the cold bark of a twisted oak.',
+        'A low hum filled the air, and the ground trembled beneath his feet.',
+      ],
+      // Paragraph 3: The Return
+      [
+        'Dawn broke as Aiden emerged from the trees, the children safe beside him.',
+        'The village erupted in cheers, but he simply smiled and sat down.',
+        'True courage, he realized, was not the absence of fear but moving through it.',
+      ],
+    ],
+    mix: [
+      // 1문단: 스타트업 첫날
+      [
+        '민준은 노트북을 펼치며 팀의 daily standup을 기다렸다.',
+        '스크린에는 우리 서비스의 dashboard가 실시간으로 업데이트되고 있었다.',
+        'PM이 말했다. "오늘 sprint 목표는 user onboarding 개선이야."',
+      ],
+      // 2문단: 위기
+      [
+        '오후 세 시, 갑자기 서버의 error rate가 치솟기 시작했다.',
+        '민준은 terminal을 열고 log를 분석하며 원인을 추적했다.',
+        '"database connection이 문제야." 그는 팀 채널에 빠르게 메시지를 남겼다.',
+      ],
+      // 3문단: 해결
+      [
+        '두 시간의 debugging 끝에 민준은 드디어 bug를 수정했다.',
+        'deploy 버튼을 누르는 순간 팀 전체가 Slack에서 환호했다.',
+        '화면 너머의 사람들이 사용하는 서비스. 그게 그를 계속 달리게 했다.',
+      ],
+    ],
+  };
+
+  /* =====================================================
+     모드 A 상태
+  ===================================================== */
+  let modeA = {
+    sentences:    [],
+    idx:          0,
+    state:        'idle',   // 'idle' | 'playing' | 'done'
+    timerSec:     60,       // 남은 초 (선택값으로 갱신)
+    selectedTime: 60,       // 선택된 제한 시간
+    intervalId:   null,
+    startTime:    null,
+    correctChars: 0,
+    composing:    false,
+  };
+
+  /* =====================================================
+     UI 잠금/해제 헬퍼 — 게임 중 변경 불가 버튼 일괄 처리
+  ===================================================== */
+  function lockControls() {
+    document.querySelectorAll('[id^="lang-"]').forEach(b => b.disabled = true);
+    document.querySelectorAll('.mode-btn').forEach(b => b.disabled = true);
+    document.querySelectorAll('.btn-timer').forEach(b => b.disabled = true);
+  }
+
+  function unlockControls() {
+    document.querySelectorAll('[id^="lang-"]').forEach(b => b.disabled = false);
+    document.querySelectorAll('.mode-btn').forEach(b => b.disabled = false);
+    document.querySelectorAll('.btn-timer').forEach(b => b.disabled = false);
+  }
+
+  /* =====================================================
+     타이머 선택
+  ===================================================== */
+  function setTimer(sec) {
+    if (modeA.state === 'playing') return;
+    modeA.selectedTime = sec;
+    modeA.timerSec     = sec;
+    document.querySelectorAll('.btn-timer').forEach(b => b.classList.remove('active'));
+    const idMap = { 30: 't-30', 60: 't-60', 120: 't-120', 180: 't-180' };
+    const btn = document.getElementById(idMap[sec]);
+    if (btn) btn.classList.add('active');
+    // 타이머 표시 즉시 갱신 (게임 전)
+    updateTimerDisplay();
+  }
+
+  /* =====================================================
+     언어 선택
+  ===================================================== */
+  function setLang(lang) {
+    if (modeA.state === 'playing' || modeB.state === 'playing') return;
+    currentLang = lang;
+    document.querySelectorAll('[id^="lang-"]').forEach(b => b.classList.remove('active'));
+    document.getElementById('lang-' + lang).classList.add('active');
+  }
+
+  /* =====================================================
+     모드 전환
+  ===================================================== */
+  function showModeA() {
+    currentMode = 'a';
+    document.getElementById('panel-a').classList.add('active');
+    document.getElementById('panel-b').classList.remove('active');
+    document.getElementById('mode-a-btn').classList.add('active');
+    document.getElementById('mode-b-btn').classList.remove('active');
+  }
+
+  function showModeB() {
+    if (modeA.state === 'playing') stopModeA();
+    currentMode = 'b';
+    document.getElementById('panel-b').classList.add('active');
+    document.getElementById('panel-a').classList.remove('active');
+    document.getElementById('mode-b-btn').classList.add('active');
+    document.getElementById('mode-a-btn').classList.remove('active');
+  }
+
+  /* =====================================================
+     모드 A — 헬퍼
+  ===================================================== */
+  function getFlatSentences(lang) {
+    return STORIES[lang].flat();
+  }
+
+  function renderSentence(sentence) {
+    const box = document.getElementById('sentence-current');
+    box.innerHTML = sentence.split('').map((ch, i) =>
+      `<span class="char-pending" data-i="${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`
+    ).join('');
+    // 첫 글자에 커서
+    const first = box.querySelector('[data-i="0"]');
+    if (first) first.className = 'char-cursor';
+  }
+
+  function updateFeedback(inputVal) {
+    const sentence = modeA.sentences[modeA.idx];
+    const spans = document.getElementById('sentence-current').querySelectorAll('span');
+    spans.forEach((span, i) => {
+      const ch = inputVal[i];
+      if (ch === undefined) {
+        span.className = i === inputVal.length ? 'char-cursor' : 'char-pending';
+      } else if (ch === sentence[i]) {
+        span.className = 'char-correct';
+      } else {
+        span.className = 'char-wrong';
+      }
+    });
+  }
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(modeA.timerSec / 60)).padStart(2, '0');
+    const s = String(modeA.timerSec % 60).padStart(2, '0');
+    const el = document.getElementById('timer-a');
+    el.textContent = m + ':' + s;
+    el.classList.toggle('warning', modeA.timerSec <= 10);
+  }
+
+  function updateProgress() {
+    const total = modeA.sentences.length;
+    const para = Math.floor(modeA.idx / 3) + 1;
+    const sent = (modeA.idx % 3) + 1;
+    document.getElementById('progress-info').textContent =
+      `문단 ${para}/3  문장 ${sent}/3  (전체 ${modeA.idx + 1}/${total})`;
+  }
+
+  function calcCpm() {
+    if (!modeA.startTime) return 0;
+    const elapsedMin = (Date.now() - modeA.startTime) / 60000;
+    if (elapsedMin < 0.01) return 0;
+    return Math.round((modeA.correctChars * 2) / elapsedMin);
+  }
+
+  /* =====================================================
+     모드 A — 게임 흐름
+  ===================================================== */
+  function startModeA() {
+    // 상태 초기화
+    modeA.sentences    = getFlatSentences(currentLang);
+    modeA.idx          = 0;
+    modeA.state        = 'playing';
+    modeA.timerSec     = modeA.selectedTime;   // 선택된 시간 적용
+    modeA.correctChars = 0;
+    modeA.startTime    = Date.now();
+
+    // UI 초기화
+    document.getElementById('result-a').classList.remove('active');
+    document.getElementById('stat-cpm').textContent = '0';
+    document.getElementById('btn-start-a').textContent = '재시작';
+    document.getElementById('btn-stop-a').style.display = 'inline-block';
+
+    lockControls();
+
+    renderSentence(modeA.sentences[0]);
+    updatePreview();
+    updateProgress();
+    updateTimerDisplay();
+
+    // 입력창 활성화 및 포커스
+    const input = document.getElementById('typing-input-a');
+    input.value = '';
+    input.disabled = false;
+    input.placeholder = '타이핑을 시작하세요...';
+    input.focus();
+
+    // IME 이벤트
+    input.addEventListener('compositionstart', onCompositionStart);
+    input.addEventListener('compositionend',   onCompositionEnd);
+    input.addEventListener('input',            onInputA);
+
+    // 타이머
+    clearInterval(modeA.intervalId);
+    modeA.intervalId = setInterval(tickTimer, 1000);
+  }
+
+  function updatePreview() {
+    const next = modeA.sentences[modeA.idx + 1];
+    document.getElementById('sentence-preview').textContent =
+      next || '(마지막 문장입니다)';
+  }
+
+  function tickTimer() {
+    modeA.timerSec--;
+    updateTimerDisplay();
+    document.getElementById('stat-cpm').textContent = calcCpm();
+    if (modeA.timerSec <= 0) endModeA();
+  }
+
+  function onCompositionStart() { modeA.composing = true; }
+  function onCompositionEnd(e) {
+    modeA.composing = false;
+    onInputA(e);
+  }
+
+  function onInputA(e) {
+    if (modeA.composing) return;
+    const val = e.target.value;
+    updateFeedback(val);
+
+    const sentence = modeA.sentences[modeA.idx];
+
+    // 문장 완료 판정: 입력값이 문장과 정확히 일치할 때
+    if (val === sentence) {
+      modeA.correctChars += sentence.length;
+      document.getElementById('stat-cpm').textContent = calcCpm();
+      modeA.idx++;
+
+      if (modeA.idx >= modeA.sentences.length) {
+        endModeA();
+        return;
+      }
+
+      e.target.value = '';
+      renderSentence(modeA.sentences[modeA.idx]);
+      updatePreview();
+      updateProgress();
+    }
+  }
+
+  function stopModeA() {
+    endModeA();
+  }
+
+  function endModeA() {
+    clearInterval(modeA.intervalId);
+    modeA.state = 'done';
+
+    const input = document.getElementById('typing-input-a');
+    input.disabled = true;
+    input.value = '';
+    input.removeEventListener('compositionstart', onCompositionStart);
+    input.removeEventListener('compositionend',   onCompositionEnd);
+    input.removeEventListener('input',            onInputA);
+
+    // 버튼 정리
+    document.getElementById('btn-stop-a').style.display = 'none';
+    document.getElementById('btn-start-a').textContent = '다시 시작';
+
+    unlockControls();
+
+    // 결과 표시
+    const cpm = calcCpm();
+    document.getElementById('result-cpm-a').textContent = cpm;
+    document.getElementById('result-sub-a').textContent =
+      `완료 문장 ${modeA.idx} / ${modeA.sentences.length}개`;
+    document.getElementById('result-a').classList.add('active');
+    document.getElementById('progress-info').textContent = '';
+  }
+
+  function restartModeA() {
+    startModeA();
+  }
+
+  /* =====================================================
+     페이지 초기화 — 로드 시 타이머 표시 동기화
+  ===================================================== */
+  (function init() {
+    updateTimerDisplay();   // 기본 60초 표시 동기화
+  })();
+
+  /* =====================================================
+     단어 데이터 — 3언어 각 30개
+  ===================================================== */
+  const WORDS = {
+    ko: [
+      '사과','바나나','하늘','구름','바람','노을','별빛','달빛','강물','산봉우리',
+      '봄비','여름','가을','겨울','눈송이','꽃잎','나비','햇살','새벽','저녁',
+      '기차','버스','도서관','카페','공원','바다','숲길','계단','창문','지붕',
+    ],
+    en: [
+      'apple','river','cloud','flame','stone','grove','ocean','frost','bloom','spark',
+      'sword','tower','quest','magic','night','brave','storm','light','peace','dream',
+      'swift','ghost','trail','ember','lunar','crisp','blaze','glass','chess','drift',
+    ],
+    mix: [
+      '사과','apple','하늘','cloud','바람','storm','별빛','star','강물','river',
+      '카페','cafe','버스','bus','노을','sunset','겨울','winter','봄','spring',
+      '꿈','dream','빛','light','밤','night','숲','forest','길','road',
+    ],
+  };
+
+  /* =====================================================
+     모드 B 상태
+  ===================================================== */
+  const FALL_AREA_H  = 380;   // fall-area 높이 (px, CSS와 일치)
+  const WORD_H       = 34;    // 단어 요소 높이 추정치
+  const BASE_SPEED   = 0.6;   // 초기 낙하 속도 (px/frame)
+  const SPAWN_MS     = 1800;  // 초기 단어 생성 간격 (ms)
+  const MAX_WORDS    = 6;     // 동시 최대 단어 수
+  const MAX_HEARTS   = 5;
+
+  let modeB = {
+    state:     'idle',
+    words:     [],       // { el, x, y, speed, text }
+    hearts:    MAX_HEARTS,
+    score:     0,
+    cleared:   0,
+    rafId:     null,
+    spawnId:   null,
+    elapsed:   0,        // 경과 초 (난이도 상승용)
+    tickCount: 0,
+    pool:      [],       // 섞인 단어 풀
+  };
+
+  /* =====================================================
+     모드 B — 헬퍼
+  ===================================================== */
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderHearts() {
+    const full  = '❤️'.repeat(modeB.hearts);
+    const empty = '🖤'.repeat(MAX_HEARTS - modeB.hearts);
+    document.getElementById('hearts-display').textContent = full + empty;
+  }
+
+  function currentSpeed() {
+    // 30초마다 0.2 증가
+    return BASE_SPEED + Math.floor(modeB.elapsed / 30) * 0.2;
+  }
+
+  function currentSpawnMs() {
+    // 30초마다 200ms 단축, 최소 800ms
+    return Math.max(800, SPAWN_MS - Math.floor(modeB.elapsed / 30) * 200);
+  }
+
+  /* =====================================================
+     모드 B — 단어 생성
+  ===================================================== */
+  function spawnWord() {
+    if (modeB.state !== 'playing') return;
+    if (modeB.words.length >= MAX_WORDS) return;
+
+    // 풀이 비면 재셔플
+    if (modeB.pool.length === 0) {
+      modeB.pool = shuffleArray(WORDS[currentLang]);
+    }
+
+    // 이미 낙하 중인 단어와 겹치지 않는 단어 선택
+    const active = new Set(modeB.words.map(w => w.text));
+    let text = modeB.pool.find(w => !active.has(w));
+    if (!text) text = modeB.pool[0];
+    modeB.pool = modeB.pool.filter(w => w !== text);
+
+    const area   = document.getElementById('fall-area');
+    const areaW  = area.clientWidth;
+    const el     = document.createElement('div');
+    el.className = 'falling-word';
+    el.textContent = text;
+    area.appendChild(el);
+
+    // 단어 너비 측정 후 X 위치 결정
+    const wordW = el.offsetWidth;
+    const x = Math.floor(Math.random() * Math.max(1, areaW - wordW - 16)) + 8;
+    const y = -WORD_H;
+
+    el.style.left = x + 'px';
+    el.style.top  = y + 'px';
+
+    modeB.words.push({ el, x, y, text, speed: currentSpeed() });
+  }
+
+  /* =====================================================
+     모드 B — 게임 루프 (rAF)
+  ===================================================== */
+  function gameLoop() {
+    if (modeB.state !== 'playing') return;
+
+    modeB.tickCount++;
+    // 60fps 기준 60tick = 1초
+    if (modeB.tickCount % 60 === 0) modeB.elapsed++;
+
+    const toRemove = [];
+
+    modeB.words.forEach(w => {
+      w.y += w.speed;
+      w.el.style.top = w.y + 'px';
+
+      // 바닥 도달 판정
+      if (w.y + WORD_H >= FALL_AREA_H) {
+        toRemove.push(w);
+        w.el.remove();
+        modeB.hearts--;
+        renderHearts();
+
+        if (modeB.hearts <= 0) {
+          endModeB();
+          return;
+        }
+      }
+    });
+
+    modeB.words = modeB.words.filter(w => !toRemove.includes(w));
+
+    if (modeB.state === 'playing') {
+      modeB.rafId = requestAnimationFrame(gameLoop);
+    }
+  }
+
+  /* =====================================================
+     모드 B — 입력 처리
+  ===================================================== */
+  function onInputB(e) {
+    const val = e.target.value.trim();
+    if (!val) return;
+
+    // 매칭 단어 하이라이트
+    modeB.words.forEach(w => {
+      w.el.classList.toggle('matched', w.text.startsWith(val));
+    });
+
+    // 완전 일치 시 제거
+    const match = modeB.words.find(w => w.text === val);
+    if (match) {
+      match.el.remove();
+      modeB.words = modeB.words.filter(w => w !== match);
+      modeB.score   += match.text.length * 10;
+      modeB.cleared += 1;
+      document.getElementById('stat-score').textContent = modeB.score;
+      e.target.value = '';
+      // 하이라이트 해제
+      modeB.words.forEach(w => w.el.classList.remove('matched'));
+    }
+  }
+
+  /* =====================================================
+     모드 B — 게임 흐름
+  ===================================================== */
+  function startModeB() {
+    // 상태 초기화
+    modeB.state    = 'playing';
+    modeB.words    = [];
+    modeB.hearts   = MAX_HEARTS;
+    modeB.score    = 0;
+    modeB.cleared  = 0;
+    modeB.elapsed  = 0;
+    modeB.tickCount = 0;
+    modeB.pool     = shuffleArray(WORDS[currentLang]);
+
+    // UI 초기화
+    document.getElementById('stat-score').textContent = '0';
+    document.getElementById('gameover-overlay').classList.remove('active');
+    document.getElementById('fall-placeholder').style.display = 'none';
+    renderHearts();
+
+    // 낙하 영역 기존 단어 제거
+    document.querySelectorAll('.falling-word').forEach(el => el.remove());
+
+    // 버튼
+    document.getElementById('btn-start-b').textContent = '재시작';
+    document.getElementById('btn-stop-b').style.display = 'inline-block';
+
+    lockControls();
+
+    // 입력창
+    const input = document.getElementById('typing-input-b');
+    input.value = '';
+    input.disabled = false;
+    input.focus();
+    input.addEventListener('input', onInputB);
+
+    // 첫 단어 즉시 생성 후 주기적 생성 시작
+    spawnWord();
+    scheduleSpawn();
+
+    // 게임 루프 시작
+    cancelAnimationFrame(modeB.rafId);
+    modeB.rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function stopModeB() {
+    endModeB();
+  }
+
+  function endModeB() {
+    modeB.state = 'done';
+
+    cancelAnimationFrame(modeB.rafId);
+    clearTimeout(modeB.spawnId);
+
+    // 입력창 정리
+    const input = document.getElementById('typing-input-b');
+    input.disabled = true;
+    input.value = '';
+    input.removeEventListener('input', onInputB);
+
+    // 버튼 정리
+    document.getElementById('btn-stop-b').style.display = 'none';
+    document.getElementById('btn-start-b').textContent = '다시 시작';
+
+    unlockControls();
+
+    // 게임오버 표시
+    document.getElementById('go-score').textContent  = modeB.score;
+    document.getElementById('go-words').textContent  = `처리한 단어: ${modeB.cleared}개`;
+    document.getElementById('gameover-overlay').classList.add('active');
+  }
+
+  function scheduleSpawn() {
+    clearInterval(modeB.spawnId);
+    if (modeB.state !== 'playing') return;
+    modeB.spawnId = setTimeout(() => {
+      spawnWord();
+      scheduleSpawn();
+    }, currentSpawnMs());
+  }
+
+  function restartModeB() {
+    startModeB();
+  }
+</script>
+
+</body>
+</html>
