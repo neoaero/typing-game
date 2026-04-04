@@ -1,0 +1,12 @@
+.git/
+.gitignore
+.env
+data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+index.html
+requirement.md
+CLAUDE.md
