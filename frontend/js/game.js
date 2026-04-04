@@ -17,6 +17,7 @@ let modeA = {
   startTime:    null,
   correctChars: 0,
   composing:    false,
+  previewOn:    true,
 };
 
 /* =====================================================
@@ -125,11 +126,11 @@ function updateProgress() {
     `문단 ${para}/3  문장 ${sent}/3  (전체 ${modeA.idx + 1}/${total})`;
 }
 
-function calcCpm() {
+function calcCpm(liveChars = 0) {
   if (!modeA.startTime) return 0;
   const elapsedMin = (Date.now() - modeA.startTime) / 60000;
   if (elapsedMin < 0.01) return 0;
-  return Math.round((modeA.correctChars * 2) / elapsedMin);
+  return Math.round(((modeA.correctChars + liveChars) * 2) / elapsedMin);
 }
 
 /* =====================================================
@@ -171,8 +172,17 @@ function startModeA() {
 
 function updatePreview() {
   const next = modeA.sentences[modeA.idx + 1];
-  document.getElementById('sentence-preview').textContent =
-    next || '(마지막 문장입니다)';
+  const previewEl = document.getElementById('sentence-preview');
+  previewEl.textContent = next || '(마지막 문장입니다)';
+  previewEl.classList.toggle('hidden', !modeA.previewOn);
+  document.getElementById('sentence-current').classList.toggle('no-preview', !modeA.previewOn);
+}
+
+function togglePreview() {
+  modeA.previewOn = !modeA.previewOn;
+  const btn = document.getElementById('btn-preview');
+  btn.classList.toggle('active', modeA.previewOn);
+  updatePreview();
 }
 
 function tickTimer() {
@@ -194,6 +204,14 @@ function onInputA(e) {
   updateFeedback(val);
 
   const sentence = modeA.sentences[modeA.idx];
+
+  // A-1: 매 키입력마다 현재 문장의 연속 정타 수를 포함해 타수 즉시 갱신
+  let liveChars = 0;
+  for (let i = 0; i < val.length; i++) {
+    if (val[i] === sentence[i]) liveChars++;
+    else break;
+  }
+  document.getElementById('stat-cpm').textContent = calcCpm(liveChars);
 
   if (val === sentence) {
     modeA.correctChars += sentence.length;
@@ -271,6 +289,7 @@ let modeB = {
   elapsed:   0,
   tickCount: 0,
   pool:      [],
+  areaH:     FALL_AREA_H,
 };
 
 /* =====================================================
@@ -292,11 +311,11 @@ function renderHearts() {
 }
 
 function currentSpeed() {
-  return BASE_SPEED + Math.floor(modeB.elapsed / 30) * 0.2;
+  return BASE_SPEED + Math.floor(modeB.score / 100) * 0.15;
 }
 
 function currentSpawnMs() {
-  return Math.max(800, SPAWN_MS - Math.floor(modeB.elapsed / 30) * 200);
+  return Math.max(600, SPAWN_MS - Math.floor(modeB.score / 100) * 150);
 }
 
 /* =====================================================
@@ -347,7 +366,7 @@ function gameLoop() {
     w.y += w.speed;
     w.el.style.top = w.y + 'px';
 
-    if (w.y + WORD_H >= FALL_AREA_H) {
+    if (w.y + WORD_H >= modeB.areaH) {
       toRemove.push(w);
       w.el.remove();
       modeB.hearts--;
@@ -402,10 +421,12 @@ function startModeB() {
   modeB.elapsed  = 0;
   modeB.tickCount = 0;
   modeB.pool     = shuffleArray(WORDS[currentLang]);
+  modeB.areaH    = document.getElementById('fall-area').clientHeight || FALL_AREA_H;
 
   document.getElementById('stat-score').textContent = '0';
   document.getElementById('gameover-overlay').classList.remove('active');
   document.getElementById('fall-placeholder').style.display = 'none';
+  document.getElementById('ranking-section-b').style.display = 'none';
   renderHearts();
 
   document.querySelectorAll('.falling-word').forEach(el => el.remove());
@@ -451,6 +472,7 @@ function endModeB() {
   document.getElementById('go-score').textContent = modeB.score;
   document.getElementById('go-words').textContent = `처리한 단어: ${modeB.cleared}개`;
   document.getElementById('gameover-overlay').classList.add('active');
+  document.getElementById('ranking-section-b').style.display = 'block';
 
   _postGame('b', modeB.score, null, 'ranking-notice-b', 'ranking-b');
 }

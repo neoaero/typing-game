@@ -94,12 +94,13 @@
         >
       </div>
 
-      <!-- 타이머 선택 -->
+      <!-- 타이머 선택 + 미리보기 토글 -->
       <div class="timer-select-group" id="timer-select">
         <button class="btn-timer" id="t-30"  onclick="setTimer(30)">30초</button>
         <button class="btn-timer active" id="t-60"  onclick="setTimer(60)">1분</button>
         <button class="btn-timer" id="t-120" onclick="setTimer(120)">2분</button>
         <button class="btn-timer" id="t-180" onclick="setTimer(180)">3분</button>
+        <button class="btn-timer active" id="btn-preview" onclick="togglePreview()" style="margin-left:8px">미리보기</button>
       </div>
 
       <!-- 통계 행 -->
@@ -153,8 +154,6 @@
           <h2>게임 오버</h2>
           <div class="go-score" id="go-score">0</div>
           <p id="go-words">처리한 단어: 0개</p>
-          <p id="ranking-notice-b" class="ranking-notice"></p>
-          <div id="ranking-b" class="ranking-inline"></div>
           <button class="btn-restart" onclick="restartModeB()" style="margin-top:8px">다시 시작</button>
         </div>
       </div>
@@ -178,6 +177,12 @@
       <div class="game-controls">
         <button class="btn-restart" id="btn-start-b" onclick="startModeB()">시작</button>
         <button class="btn-stop" id="btn-stop-b" onclick="stopModeB()">게임 종료</button>
+      </div>
+
+      <!-- 순위표 (게임오버 후 하단에 표시) -->
+      <div class="ranking-section-b" id="ranking-section-b" style="display:none">
+        <p id="ranking-notice-b" class="ranking-notice"></p>
+        <div id="ranking-b" class="ranking-section"></div>
       </div>
 
     </div>

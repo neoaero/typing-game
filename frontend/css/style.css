@@ -276,8 +276,14 @@ main {
   margin-top: -8px;
 }
 
+.sentence-box.preview.hidden { display: none; }
+
 .sentence-box.current {
   border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.sentence-box.current.no-preview {
+  border-radius: var(--radius);
 }
 
 .input-area {
@@ -534,5 +540,42 @@ main {
 @media (max-width: 600px) {
   .title { font-size: 1.3rem; }
   .sentence-box { font-size: 1rem; }
-  .controls { gap: 8px; }
+
+  /* 컨트롤 바: 1줄 유지 */
+  .controls {
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  /* label 숨겨서 버튼만 표시 */
+  .control-group label { display: none; }
+
+  .control-group {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  /* 버튼 크기 축소 */
+  .btn {
+    padding: 5px 8px;
+    font-size: 0.75rem;
+  }
+
+  /* 타이머 선택 버튼 크기 축소 */
+  .btn-timer {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+
+  .timer-select-group {
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+
+  /* 낙하 영역: 뷰포트 높이 기반으로 자동 조절 */
+  .fall-area {
+    height: calc(100vh - 340px);
+    min-height: 200px;
+  }
 }
