@@ -38,3 +38,7 @@ images:
 
 # 빌드 타임아웃 10분
 timeout: '600s'
+
+# 서비스 계정 지정 시 로그 설정 필수
+options:
+  logging: CLOUD_LOGGING_ONLY
